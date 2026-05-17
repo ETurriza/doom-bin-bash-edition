@@ -60,6 +60,19 @@ export class WeaponSystem {
     return (this.reloadUntilByWeapon.get(kind) ?? 0) > time;
   }
 
+  getReloadProgress(kind: WeaponKind = this.currentWeapon, time: number): number {
+  this.ensureWeaponState(kind);
+
+  const until = this.reloadUntilByWeapon.get(kind) ?? 0;
+  if (until <= 0 || time >= until) return 0;
+
+  const reloadMs = getWeaponConfig(kind, this.profile).reloadMs;
+  const remaining = until - time;
+  const progress = 1 - remaining / reloadMs;
+
+  return Math.max(0, Math.min(1, progress));
+  }
+  
   startReload(time: number, kind: WeaponKind = this.currentWeapon): boolean {
     this.ensureWeaponState(kind);
     if (this.isReloading(kind, time)) return false;

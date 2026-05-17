@@ -128,6 +128,7 @@ export class RaycastRenderer {
       RAYCAST_OPTIONAL_TEXTURE_KEYS.weaponPistol,
     );
     this.weaponSprite.setVisible(false);
+    this.weaponSprite.setRotation(0);
     this.weaponSprite.setOrigin(0.5, 1);
     this.weaponSprite.setDepth(9);
     this.depthBuffer = new Array(this.config.rayCount);
@@ -878,11 +879,35 @@ export class RaycastRenderer {
     width: number,
     height: number,
     muzzleAlpha: number,
+    reloadProgress = 0,
   ): void {
     const kick = Phaser.Math.Clamp(muzzleAlpha, 0, 1);
     const { x: recoilX, y: recoilY } = this.weaponRecoilOffset(weapon, kick);
-    const baseY = height - 18 + recoilY;
-    const cx = width * 0.5 + recoilX;
+    const reload = Phaser.Math.Clamp(reloadProgress, 0, 1);
+    const reloadArc = Math.sin(reload * Math.PI);
+
+    const reloadDrop =
+      weapon === "SHOTGUN"
+      ? reloadArc * 96
+      : weapon === "LAUNCHER"
+      ? reloadArc * 86
+      : reloadArc * 72;
+
+    const reloadSide =
+      weapon === "SHOTGUN"
+      ? Math.sin(reload * Math.PI * 2) * 18
+      : weapon === "LAUNCHER"
+      ? Math.sin(reload * Math.PI * 2) * 14
+      : Math.sin(reload * Math.PI * 2) * 10;
+
+    const reloadRotation =
+      weapon === "SHOTGUN"
+      ? Math.sin(reload * Math.PI) * -0.12
+      : weapon === "LAUNCHER"
+      ? Math.sin(reload * Math.PI) * 0.1
+      : Math.sin(reload * Math.PI) * -0.08;
+    const baseY = height - 18 + recoilY + reloadDrop;
+    const cx = width * 0.5 + recoilX + reloadSide;
     const weaponTextureKey = this.getWeaponTextureKey(weapon);
     const hasWeaponSprite =
       weaponTextureKey !== null &&
@@ -904,6 +929,7 @@ export class RaycastRenderer {
         .setBlendMode(Phaser.BlendModes.NORMAL)
         .setVisible(true)
         .setAlpha(1)
+        .setRotation(reloadRotation)
         .setPosition(
           cx,
           weapon === "PISTOL" ? height + 78 + recoilY : height + 18 + recoilY,

@@ -1123,7 +1123,8 @@ export class RaycastScene extends Phaser.Scene {
       this.combat.getCurrentWeapon(),
       GAME_WIDTH,
       GAME_HEIGHT,
-      this.getWeaponOverlayFlashAlpha()
+      this.getWeaponOverlayFlashAlpha(),
+      this.combat.getReloadProgress(this.time.now)
     );
     this.corruptionVeil.setAlpha(this.time.now < this.blackoutPulseUntil ? Math.max(0.28, atmosphere.corruptionAlpha) : atmosphere.corruptionAlpha);
     const objectiveState = this.getObjectiveState();

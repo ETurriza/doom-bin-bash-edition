@@ -89,6 +89,10 @@ export class RaycastCombatSystem {
     return this.weapons.isReloading(this.weapons.getCurrentWeapon(), time);
   }
 
+  getReloadProgress(time: number): number {
+  return this.weapons.getReloadProgress(this.weapons.getCurrentWeapon(), time);
+  }
+
   getAmmoState(): { current: number; capacity: number } {
     const kind = this.weapons.getCurrentWeapon();
     return { current: this.weapons.getAmmo(kind), capacity: this.weapons.getAmmoCapacity(kind) };
